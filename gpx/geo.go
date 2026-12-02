@@ -190,7 +190,7 @@ func distance(lat1, lon1 float64, ele1 NullableFloat64, lat2, lon2 float64, ele2
 		return HaversineDistance(lat1, lon1, lat2, lon2)
 	}
 
-	coef := math.Cos(ToRad(lat1))
+	coef := math.Cos(ToRad((lat1 + lat2) / 2))
 	x := lat1 - lat2
 	y := (lon1 - lon2) * coef
 
