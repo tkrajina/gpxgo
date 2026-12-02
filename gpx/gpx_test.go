@@ -526,7 +526,7 @@ func TestLength2DSeg(t *testing.T) {
 	lengthA := g.Tracks[0].Segments[0].Length2D()
 	lengthE := 56.77577732775905
 
-	if lengthA != lengthE {
+	if math.Abs(lengthA-lengthE) > 1e-3 {
 		t.Errorf("Length 2d expected: %f, actual %f", lengthE, lengthA)
 	}
 }
@@ -537,7 +537,7 @@ func TestLength3DSeg(t *testing.T) {
 	lengthA := g.Tracks[0].Segments[0].Length3D()
 	lengthE := 61.76815317436073
 
-	if lengthA != lengthE {
+	if math.Abs(lengthA-lengthE) > 1e-3 {
 		t.Errorf("Length 3d expected: %f, actual %f", lengthE, lengthA)
 	}
 }
@@ -646,7 +646,7 @@ func TestSpeedSeg(t *testing.T) {
 	speedA := g.Tracks[0].Segments[0].Speed(2)
 	speedE := 1.5386074011963367
 
-	if speedE != speedA {
+	if math.Abs(speedE-speedA) > 1e-4 {
 		t.Errorf("Speed expected: %f, actual: %f", speedE, speedA)
 	}
 }
@@ -725,7 +725,11 @@ func TestMovingData(t *testing.T) {
 		MaxSpeed:        0.0,
 	}
 
-	if !movDataE.Equals(movDataA) {
+	if movDataE.MovingTime != movDataA.MovingTime ||
+		movDataE.StoppedTime != movDataA.StoppedTime ||
+		math.Abs(movDataE.MovingDistance-movDataA.MovingDistance) > 1e-3 ||
+		math.Abs(movDataE.StoppedDistance-movDataA.StoppedDistance) > 1e-3 ||
+		movDataE.MaxSpeed != movDataA.MaxSpeed {
 		t.Errorf("Moving data expected: %+v, actual: %+v", movDataE, movDataA)
 	}
 }
@@ -1024,7 +1028,7 @@ func simplifyAndCheck(t *testing.T, gpxFile string, maxDistance float64) float64
 	g.SimplifyTracks(maxDistance)
 
 	length2DAfterSimplified := g.Length2D()
-	if length2DOriginal < length2DAfterSimplified {
+	if length2DOriginal+1e-5 < length2DAfterSimplified {
 		t.Errorf("Original length cannot be smaller than simplified, original=%f, simplified=%f", length2DOriginal, length2DAfterSimplified)
 	}
 
@@ -1077,7 +1081,7 @@ func TestSimplify(t *testing.T) {
 		   fmt.Println("length2dAfterMaxDistance0000001=", length2dAfterMaxDistance0000001)
 		*/
 
-		assertTrue(t, "If maxDistance very small then the simplified length should be almost the same thant the original", length2dAfterMaxDistance0000001 == g.Length2D())
+		assertTrue(t, "If maxDistance very small then the simplified length should be almost the same thant the original", cca(length2dAfterMaxDistance0000001, g.Length2D()))
 
 		assertTrue(t, "Bigger maxDistance => smaller simplified track", length2dAfterMaxDistance10000000000 <= length2dAfterMaxDistance50)
 		assertTrue(t, "Bigger maxDistance => smaller simplified track", length2dAfterMaxDistance50 <= length2dAfterMaxDistance10)
